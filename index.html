@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>工工考試入學追蹤 · 116</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #15202b;
+      --ink-soft: #3d4f5f;
+      --muted: #6b7c8a;
+      --line: #d7e0e7;
+      --paper: #f3f6f8;
+      --surface: #ffffff;
+      --accent: #0f766e;
+      --accent-deep: #0b5a54;
+      --accent-soft: #d8f3ef;
+      --warn: #b45309;
+      --shadow: 0 18px 40px rgba(21, 32, 43, 0.08);
+      --radius: 18px;
+      --font-sans: "Noto Sans TC", sans-serif;
+      --font-display: "Noto Serif TC", serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 600px at 10% -10%, #dcecf0 0%, transparent 55%),
+        radial-gradient(900px 500px at 100% 0%, #e8f2ea 0%, transparent 50%),
+        linear-gradient(180deg, #eef3f6 0%, var(--paper) 40%, #e9eef2 100%);
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.35;
+      background-image:
+        linear-gradient(rgba(21, 32, 43, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(21, 32, 43, 0.035) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: linear-gradient(180deg, #000 0%, transparent 85%);
+    }
+
+    button, input { font: inherit; }
+    a { color: var(--accent-deep); }
+    a:hover { color: var(--accent); }
+
+    .hidden { display: none !important; }
+
+    /* Login */
+    #login-screen {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .login-panel {
+      width: min(420px, 100%);
+      padding: 40px 32px 36px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(215, 224, 231, 0.9);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      animation: rise 0.55s ease both;
+    }
+
+    .login-panel .brand {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 5vw, 2.2rem);
+      letter-spacing: 0.04em;
+      margin: 0 0 8px;
+      line-height: 1.2;
+    }
+
+    .login-panel .sub {
+      margin: 0 0 28px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .field { margin-bottom: 16px; }
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--ink-soft);
+      margin-bottom: 8px;
+    }
+
+    .field input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: #fbfdfe;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+    }
+
+    .login-btn {
+      width: 100%;
+      margin-top: 8px;
+      border: 0;
+      border-radius: 12px;
+      padding: 14px 18px;
+      background: var(--ink);
+      color: #fff;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s;
+    }
+
+    .login-btn:hover { background: #0d171f; transform: translateY(-1px); }
+    .login-btn:active { transform: translateY(0); }
+
+    .login-error {
+      min-height: 1.4em;
+      margin: 12px 0 0;
+      color: #b42318;
+      font-size: 0.88rem;
+    }
+
+    /* App shell */
+    #app {
+      position: relative;
+      z-index: 1;
+      animation: fadeIn 0.45s ease both;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(243, 246, 248, 0.86);
+      border-bottom: 1px solid rgba(215, 224, 231, 0.85);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .top-brand {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .top-brand span {
+      display: block;
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      margin-top: 2px;
+    }
+
+    .logout-btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      color: var(--ink-soft);
+      cursor: pointer;
+    }
+
+    .logout-btn:hover { border-color: var(--muted); }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    .hero {
+      margin-bottom: 28px;
+      animation: rise 0.55s ease both;
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(1.85rem, 4.5vw, 2.55rem);
+      margin: 0 0 10px;
+      letter-spacing: 0.02em;
+      line-height: 1.25;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 42rem;
+      color: var(--ink-soft);
+      line-height: 1.7;
+      font-size: 0.98rem;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid var(--line);
+      color: var(--ink-soft);
+      font-size: 0.82rem;
+      text-decoration: none;
+      transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    }
+
+    .chip:hover {
+      background: var(--accent-soft);
+      border-color: #9fd5cd;
+      color: var(--accent-deep);
+      transform: translateY(-1px);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 36px 0 14px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      letter-spacing: 0.02em;
+    }
+
+    .section-title p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    /* Timeline */
+    .timeline {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      animation: rise 0.6s ease 0.05s both;
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 118px 1fr;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+      align-items: start;
+    }
+
+    .timeline-item:last-child { border-bottom: 0; }
+
+    .timeline-date {
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--accent-deep);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .timeline-body {
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: var(--ink-soft);
+    }
+
+    .timeline-body strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-deep);
+      margin-right: 6px;
+      vertical-align: 1px;
+    }
+
+    /* School blocks */
+    .schools {
+      display: grid;
+      gap: 18px;
+      animation: rise 0.65s ease 0.1s both;
+    }
+
+    .school {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 72px;
+    }
+
+    .school-head {
+      padding: 22px 22px 16px;
+      border-bottom: 1px solid var(--line);
+      background:
+        linear-gradient(135deg, rgba(216, 243, 239, 0.55), transparent 55%),
+        #fff;
+    }
+
+    .school-head-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .school-name {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      letter-spacing: 0.03em;
+    }
+
+    .school-meta {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .exam-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--accent-deep);
+      background: var(--accent-soft);
+      border: 1px solid #b7e4dc;
+      border-radius: 10px;
+      padding: 8px 10px;
+      white-space: nowrap;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .stat {
+      padding: 12px 12px 10px;
+      border-radius: 12px;
+      background: rgba(243, 246, 248, 0.9);
+      border: 1px solid #e4ebf0;
+    }
+
+    .stat .label {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+
+    .stat .value {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      line-height: 1.2;
+    }
+
+    .stat .note {
+      display: block;
+      margin-top: 3px;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .school-body {
+      padding: 18px 22px 22px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .block h3 {
+      margin: 0 0 10px;
+      font-size: 0.92rem;
+      letter-spacing: 0.08em;
+      color: var(--ink-soft);
+      font-weight: 700;
+    }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    }
+
+    .link-btn:hover {
+      border-color: #9fd5cd;
+      background: var(--accent-soft);
+      color: var(--accent-deep);
+      transform: translateY(-1px);
+    }
+
+    .link-btn.primary {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+
+    .link-btn.primary:hover {
+      background: #0d171f;
+      border-color: #0d171f;
+      color: #fff;
+    }
+
+    .subjects {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+    }
+
+    .subjects li {
+      padding: 10px 12px;
+      border-left: 3px solid var(--accent);
+      background: #f7fafb;
+      border-radius: 0 10px 10px 0;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: var(--ink-soft);
+    }
+
+    .schedule {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 0;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .schedule li {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 10px;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.88rem;
+    }
+
+    .schedule li:last-child { border-bottom: 0; }
+    .schedule li:nth-child(even) { background: #f8fbfc; }
+
+    .schedule .when {
+      font-weight: 700;
+      color: var(--accent-deep);
+      white-space: nowrap;
+    }
+
+    .schedule .what { color: var(--ink-soft); line-height: 1.45; }
+
+    .notes {
+      margin: 0;
+      padding-left: 1.1rem;
+      color: var(--ink-soft);
+      font-size: 0.88rem;
+      line-height: 1.65;
+    }
+
+    .footer-note {
+      margin-top: 28px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px dashed var(--line);
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.6;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @media (max-width: 760px) {
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .timeline-item,
+      .schedule li {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+      .login-panel { padding: 32px 22px 28px; }
+      .school-head, .school-body { padding-left: 16px; padding-right: 16px; }
+    }
+
+    @media (max-width: 420px) {
+      .stats { grid-template-columns: 1fr 1fr; }
+      .exam-badge { width: 100%; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <div id="login-screen">
+    <form class="login-panel" id="login-form" autocomplete="off">
+      <h1 class="brand">工工追蹤</h1>
+      <p class="sub">六校工工／工管系所 · 116 學年度碩士班考試入學時程與名額</p>
+      <div class="field">
+        <label for="password">密碼</label>
+        <input id="password" name="password" type="password" inputmode="numeric" placeholder="請輸入密碼" autofocus />
+      </div>
+      <button class="login-btn" type="submit">進入追蹤表</button>
+      <p class="login-error" id="login-error" aria-live="polite"></p>
+    </form>
+  </div>
+
+  <div id="app" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="top-brand">
+          工工追蹤
+          <span>116 考試入學 · 依筆試日排序</span>
+        </div>
+        <button type="button" class="logout-btn" id="logout-btn">登出</button>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="hero">
+        <h1>工工考試入學追蹤</h1>
+        <p>彙整北科、台科、中央、清大、陽明交大、臺大工工相關系所的 116 學年度考試入學資料。系所／組別名稱皆依各校招生簡章原文；有分組者追蹤甲組（或簡章對應組）。下方總表依時間排序，系所區塊依筆試日期排列。</p>
+        <div class="chip-row">
+          <a class="chip" href="#ntust">台科</a>
+          <a class="chip" href="#nthu">清大</a>
+          <a class="chip" href="#nycu">交大</a>
+          <a class="chip" href="#ncu">中央</a>
+          <a class="chip" href="#ntu">臺大</a>
+          <a class="chip" href="#ntut">北科</a>
+          <a class="chip" href="#timeline">總時程</a>
+        </div>
+      </section>
+
+      <div class="section-title" id="timeline">
+        <h2>全校系所總時程</h2>
+        <p>依日期先後排序</p>
+      </div>
+      <div class="timeline" id="master-timeline"></div>
+
+      <div class="section-title">
+        <h2>系所區塊</h2>
+        <p>一校一區 · 筆試日由早到晚</p>
+      </div>
+      <div class="schools" id="schools"></div>
+
+      <p class="footer-note">
+        資料來源為各校 116 學年度碩士班考試入學官方簡章與招生公告；名額可能因甄試回流調整。尚未公布報名人數者標示為「—」；台科人數為報名系統即時統計（待繳費核對）。請以各校最新公告為準。
+      </p>
+    </main>
+  </div>
+
+  <script>
+    const PASSWORD = "0216";
+    const AUTH_KEY = "ie_track_auth_v1";
+
+    const schools = [
+      {
+        id: 'ntust',
+        short: '台科',
+        name: '國立臺灣科技大學',
+        dept: '工業管理系碩士班',
+        group: '甲組',
+        code: '0110',
+        examDate: '116/01/25',
+        examSort: '2027-01-25',
+        quota: '10 名',
+        applicants: '319',
+        admitNote: '完成報名作業（即時／待核對）',
+        brochure: 'https://admission.ntust.edu.tw/var/file/52/1052/img/2674/143224768.pdf',
+        brochureLabel: '招生簡章 PDF',
+        system: 'https://www.ntust.edu.tw/116entry3',
+        systemLabel: '報名系統',
+        deptSite: 'https://www.im.ntust.edu.tw/',
+        subjects: [
+          '英文（不計入總分，須達全部到考考生前 75% 含）',
+          '統計學 50% + 作業研究 50%',
+          '列計總分科目任一科缺考或原始成績未達 20 分，不予錄取'
+        ],
+        schedule: [
+          { date: '115/11/27–12/10', text: '網路報名（至 12/10 17:00）；繳費至 12/10 24:00' },
+          { date: '115/12/11 17:00', text: '推薦信／資料上傳截止' },
+          { date: '115/12/15', text: '通知補件（僅報名資格文件）' },
+          { date: '115/12/17 12:00', text: '補件上傳截止' },
+          { date: '115/12/24', text: '報名資格審查結果公告' },
+          { date: '116/01/18', text: '開放列印准考證；筆試地點／試場公告' },
+          { date: '116/01/25', text: '筆試（臺北：台科大／臺南：成大）' },
+          { date: '116/02/15 11:00', text: '有口試系所初試成績與口試名單（甲組無口試）' },
+          { date: '116/03/02 11:00', text: 'E-mail 總成績通知單' },
+          { date: '116/03/12 11:00', text: '放榜、寄發結果通知書' },
+          { date: '116/03/23 15:00', text: '正取報到意願／備取遞補意願網路登記截止' },
+          { date: '116/03/25 14:00', text: '公告完成報到名單' }
+        ],
+        notes: [
+          '簡章系所別：工業管理系碩士班；組別：甲組；選考代碼：0110。',
+          '甲組研究領域：作業研究（數學規劃、隨機過程、數據分析）。'
+        ]
+      },
+      {
+        id: 'nthu',
+        short: '清大',
+        name: '國立清華大學',
+        dept: '工業工程與工程管理學系碩士班',
+        group: '甲組(資訊與作業研究學程)',
+        code: '0519',
+        examDate: '116/01/27',
+        examSort: '2027-01-27',
+        quota: '17 名',
+        applicants: '—',
+        admitNote: '一般研究生；報名人數待公布',
+        brochure: 'https://adms.site.nthu.edu.tw/var/file/207/1207/img/813069005.pdf',
+        brochureLabel: '招生簡章 PDF',
+        system: 'https://adms.site.nthu.edu.tw/',
+        systemLabel: '招生／報名入口',
+        deptSite: 'https://ieem.site.nthu.edu.tw/',
+        subjects: [
+          '統計學、作業研究（計分）',
+          '英文不計分，須達全組到考考生前 75%（含）',
+          '各科不得使用計算器；無複試'
+        ],
+        schedule: [
+          { date: '115/11/24–12/01', text: '網路報名及繳費（至 12/01 17:00）；審查資料寄件／上傳' },
+          { date: '115/12/11 23:59', text: '系所指定線上審查資料上傳截止' },
+          { date: '116/01/08', text: '查詢報名結果、列印准考證明' },
+          { date: '116/01/12', text: '公布試場' },
+          { date: '116/01/26–01/27', text: '初試（本組為 1/27）' },
+          { date: '116/02/12–02/15', text: '開放查詢初試成績與複查申請' },
+          { date: '116/03/05 17:00', text: '初試放榜' },
+          { date: '116/03/08 後', text: '寄發初試成績單' },
+          { date: '116/03/16–03/18', text: '初試正取生及甄試生報到' },
+          { date: '116/03/08–03/22', text: '複試期間（本組無複試）' },
+          { date: '116/04/02 17:00', text: '複試放榜' },
+          { date: '116/04/13–04/15', text: '複試正取生報到' }
+        ],
+        notes: [
+          '簡章系所班組：工業工程與工程管理學系碩士班；組別：甲組(資訊與作業研究學程)；代碼：0519。',
+          '備註：本組為工業工程組-資訊與作業研究學程，錄取後應按學程規定修課。'
+        ]
+      },
+      {
+        id: 'nycu',
+        short: '交大',
+        name: '國立陽明交通大學',
+        dept: '工業工程與管理學系碩士班',
+        group: '甲組',
+        code: '252',
+        examDate: '116/01/27–28',
+        examSort: '2027-01-28',
+        quota: '15 名',
+        applicants: '—',
+        admitNote: '一般生；報名人數待公布',
+        brochure: 'https://exam.nycu.edu.tw/ma-me.html',
+        brochureLabel: '招生簡章／日程',
+        system: 'https://apply.nycu.edu.tw',
+        systemLabel: '報名／報到系統',
+        deptSite: 'https://iem.nycu.edu.tw/',
+        subjects: [
+          '統計學（必考）',
+          '作業研究／生產管理／人因工程 三選一',
+          '英文不計分，須達門檻（詳簡章）'
+        ],
+        schedule: [
+          { date: '115/12/08–12/15', text: '網路報名、繳費、線上上傳（至 12/15 17:00）；推薦函至 12/16 17:00' },
+          { date: '116/01/07–01/08', text: '確認報名狀況與相片審核結果' },
+          { date: '116/01/20', text: '下載列印准考證' },
+          { date: '116/01/27–01/28', text: '筆試（請以准考證／系所分則確認實際日）' },
+          { date: '116/03/05', text: '第一梯次放榜' },
+          { date: '116/03/09', text: '第一梯次成績單下載' },
+          { date: '116/03/11', text: '第一梯次成績複查截止' },
+          { date: '放榜後', text: '正取生報到依系所網頁／簡章分則公告' }
+        ],
+        notes: [
+          '簡章招生系所組名稱：工業工程與管理學系碩士班甲組；班組代碼：252。',
+          '系辦電話：(03)513-1328。'
+        ]
+      },
+      {
+        id: 'ncu',
+        short: '中央',
+        name: '國立中央大學',
+        dept: '工業管理研究所碩士班',
+        group: '工業管理組',
+        code: '—',
+        examDate: '116/01/29',
+        examSort: '2027-01-29',
+        quota: '14 名',
+        applicants: '306',
+        admitNote: '一般生；官方報名人數統計',
+        brochure: 'https://admission.ncu.edu.tw/static/file/24/1024/img/458/455320457.pdf',
+        brochureLabel: '招生簡章 PDF',
+        system: 'https://cis.ncu.edu.tw/ExamRegister/',
+        systemLabel: '報名系統',
+        deptSite: 'https://ia.mgt.ncu.edu.tw/',
+        subjects: [
+          '生產作業與管理、統計學、作業研究（各權重 1.0）',
+          '統計學、作業研究可使用計算器',
+          '無複試'
+        ],
+        schedule: [
+          { date: '115/11/17–11/26', text: '網路報名與繳費（至 11/26 15:30）；資格審查資料至當日 17:00' },
+          { date: '115/12/10', text: '報名資格審查結果／報名人數公告；查詢准考證號' },
+          { date: '115/12/16 10:00', text: '開放列印准考證；考區公告' },
+          { date: '116/01/27', text: '試場分配表公告' },
+          { date: '116/01/29', text: '初試筆試（工業管理組）' },
+          { date: '116/02/18 16:00', text: '初試放榜（同時可查各科成績）' },
+          { date: '116/02/18–02/24', text: '初試成績複查' },
+          { date: '116/02/19', text: '成績單／錄取通知郵寄' },
+          { date: '116/03/03 起', text: '報到系統開放（初試錄取）' },
+          { date: '116/03/25', text: '正取生報到' }
+        ],
+        notes: [
+          '簡章系所別：工業管理研究所(工業管理組)；一般生 14 名；無複試。',
+          '聯絡：(03)422-7151 分機 66651。'
+        ]
+      },
+      {
+        id: 'ntu',
+        short: '臺大',
+        name: '國立臺灣大學',
+        dept: '工業工程學研究所碩士班',
+        group: '產業與服務系統工程組',
+        code: '537',
+        examDate: '116/01/30–31',
+        examSort: '2027-01-30',
+        quota: '一般 11 名',
+        applicants: '—',
+        admitNote: '簡章總表 p.136；分則正取 11、備取 22',
+        brochure: 'https://exam.aca.ntu.edu.tw/grab/Brochure/116/537.pdf',
+        brochureLabel: '系所分則（p.136）',
+        system: 'https://exam.aca.ntu.edu.tw/grab/',
+        systemLabel: '報名系統',
+        deptSite: 'https://ie.ntu.edu.tw',
+        subjects: [
+          '英文 (A)：以 100 分命題，成績以 50% 計算',
+          '作業研究、統計學 (G)、工程數學 (A) 三科擇二',
+          '除英文外，選考科目成績經全校正規化後加總；審查／口試佔分 0%；無口試'
+        ],
+        schedule: [
+          { date: '115/11/10', text: '簡章公告；筆試科目節次公布' },
+          { date: '115/12/01–12/08', text: '繳費與網路報名（至 12/08 24:00）；審查資料至 12/09 17:00 前上傳' },
+          { date: '116/01/13 起', text: '開放列印准考證；試場公告' },
+          { date: '116/01/30–01/31', text: '筆試（科目跨兩日節次，三科擇二＋英文）' },
+          { date: '116/03/05', text: '具筆試系所口試名單統一公布（本所無口試）' },
+          { date: '116/03/10', text: '第一梯次放榜（本所屬第 1 梯次）' },
+          { date: '116/03/12 前', text: '第一梯次成績複查截止（郵戳為憑）' },
+          { date: '116/03/24–03/29', text: '無口試系所正備取生資格證明上傳' },
+          { date: '116/03/30–04/01', text: '正、備取生網路報到' }
+        ],
+        notes: [
+          '簡章系所別：工業工程學研究所碩士班；組別：產業與服務系統工程組；所組代碼：537。',
+          '總表：工業工程、頁碼 136、一般 11、無在職。報名費 1,500 元。聯絡：(02)3366-9500。'
+        ]
+      },
+      {
+        id: 'ntut',
+        short: '北科',
+        name: '國立臺北科技大學',
+        dept: '工業工程與管理系碩士班',
+        group: '不分組',
+        code: '4100',
+        examDate: '116/02/21',
+        examSort: '2027-02-21',
+        quota: '30 名',
+        applicants: '—',
+        admitNote: '招生名額；報名人數待公布',
+        brochure: 'https://oaa.ntut.edu.tw/var/file/135/1135/img/4117/801990773.pdf',
+        brochureLabel: '招生簡章 PDF',
+        system: 'https://graduate.ntut.edu.tw/',
+        systemLabel: '報名系統',
+        deptSite: 'https://iem.ntut.edu.tw',
+        subjects: [
+          '筆試：統計學（50%）',
+          '資料審查（50%）；同分以審查成績較高者優先',
+          '審查資料含成績單、名次、自傳等（不需推薦函）'
+        ],
+        schedule: [
+          { date: '115/12/01–12/10', text: '網路報名（至 12/10 17:00）；繳費至 12/10 23:59' },
+          { date: '115/12/01–12/11', text: '上傳審查資料（至 12/11 12:00）' },
+          { date: '116/02/02', text: '開放列印准考證' },
+          { date: '116/02/15', text: '考場地點／分區試場公告' },
+          { date: '116/02/21', text: '筆試' },
+          { date: '116/03/11', text: '成績單開放查詢與列印' },
+          { date: '116/03/12 前', text: '成績複查申請截止' },
+          { date: '116/03/23', text: '放榜；備取意願登錄開始（至 04/09 17:00）' },
+          { date: '116/04/01–04/02', text: '正取生報到' },
+          { date: '116/04/08', text: '公告正取報到後缺額' },
+          { date: '116/04/14', text: '公告第一梯次備取遞補名單' },
+          { date: '116/04/20', text: '備取第一梯次報到' }
+        ],
+        notes: [
+          '簡章系所別：工業工程與管理系碩士班；組別：不分組；考試代碼：4100。',
+          '系辦聯絡：(02)2771-2171 分機 2307。'
+        ]
+      }
+    ];
+
+    function buildMasterTimeline() {
+      const items = [];
+      schools.forEach((s) => {
+        s.schedule.forEach((row) => {
+          items.push({
+            date: row.date,
+            sortKey: normalizeDate(row.date),
+            school: s.short,
+            text: row.text
+          });
+        });
+      });
+      items.sort((a, b) => {
+        if (a.sortKey === b.sortKey) return a.school.localeCompare(b.school, "zh-Hant");
+        return a.sortKey < b.sortKey ? -1 : 1;
+      });
+      return items;
+    }
+
+    function normalizeDate(label) {
+      const m = label.match(/(\d{3})\/(\d{2})\/(\d{2})/);
+      if (!m) return "9999-99-99";
+      const y = 1911 + Number(m[1]);
+      return `${y}-${m[2]}-${m[3]}`;
+    }
+
+    function renderTimeline() {
+      const el = document.getElementById("master-timeline");
+      el.innerHTML = buildMasterTimeline().map((item) => `
+        <div class="timeline-item">
+          <div class="timeline-date">${item.date}</div>
+          <div class="timeline-body"><span class="tag">${item.school}</span><strong>${item.text}</strong></div>
+        </div>
+      `).join("");
+    }
+
+    function renderSchools() {
+      const sorted = [...schools].sort((a, b) => a.examSort.localeCompare(b.examSort));
+      const el = document.getElementById("schools");
+      el.innerHTML = sorted.map((s) => `
+        <article class="school" id="${s.id}">
+          <div class="school-head">
+            <div class="school-head-top">
+              <div>
+                <h2 class="school-name">${s.short} · ${s.name}</h2>
+                <p class="school-meta">${s.dept}<br />組別：${s.group}${s.code !== "—" ? ` · 代碼 ${s.code}` : ""}</p>
+              </div>
+              <div class="exam-badge">筆試 ${s.examDate}</div>
+            </div>
+            <div class="stats">
+              <div class="stat">
+                <span class="label">招生名額</span>
+                <span class="value">${s.quota}</span>
+              </div>
+              <div class="stat">
+                <span class="label">報考人數</span>
+                <span class="value">${s.applicants}</span>
+                <span class="note">${s.admitNote}</span>
+              </div>
+              <div class="stat">
+                <span class="label">組別</span>
+                <span class="value" style="font-size:0.95rem">${s.group}</span>
+              </div>
+              <div class="stat">
+                <span class="label">筆試日</span>
+                <span class="value" style="font-size:1rem">${s.examDate}</span>
+              </div>
+            </div>
+          </div>
+          <div class="school-body">
+            <div class="block">
+              <h3>連結</h3>
+              <div class="links">
+                <a class="link-btn primary" href="${s.brochure}" target="_blank" rel="noopener">簡章</a>
+                <a class="link-btn" href="${s.system}" target="_blank" rel="noopener">${s.systemLabel}</a>
+                <a class="link-btn" href="${s.deptSite}" target="_blank" rel="noopener">系所網站</a>
+              </div>
+            </div>
+            <div class="block">
+              <h3>考試科目／計分</h3>
+              <ul class="subjects">${s.subjects.map((x) => `<li>${x}</li>`).join("")}</ul>
+            </div>
+            <div class="block">
+              <h3>細節時程</h3>
+              <ul class="schedule">
+                ${s.schedule.map((row) => `
+                  <li>
+                    <span class="when">${row.date}</span>
+                    <span class="what">${row.text}</span>
+                  </li>
+                `).join("")}
+              </ul>
+            </div>
+            <div class="block">
+              <h3>備註</h3>
+              <ul class="notes">${s.notes.map((n) => `<li>${n}</li>`).join("")}</ul>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function showApp() {
+      document.getElementById("login-screen").classList.add("hidden");
+      document.getElementById("app").classList.remove("hidden");
+      renderTimeline();
+      renderSchools();
+    }
+
+    function showLogin() {
+      document.getElementById("app").classList.add("hidden");
+      document.getElementById("login-screen").classList.remove("hidden");
+      document.getElementById("password").value = "";
+      document.getElementById("login-error").textContent = "";
+    }
+
+    document.getElementById("login-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const value = document.getElementById("password").value.trim();
+      if (value === PASSWORD) {
+        sessionStorage.setItem(AUTH_KEY, "1");
+        showApp();
+      } else {
+        document.getElementById("login-error").textContent = "密碼錯誤，請再試一次。";
+      }
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      sessionStorage.removeItem(AUTH_KEY);
+      showLogin();
+    });
+
+    if (sessionStorage.getItem(AUTH_KEY) === "1") {
+      showApp();
+    }
+  </script>
+</body>
+</html>
