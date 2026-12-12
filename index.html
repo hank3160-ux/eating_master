@@ -43,13 +43,15 @@
       position: fixed;
       inset: 0;
       pointer-events: none;
-      opacity: 0.35;
+      z-index: 0;
+      opacity: 0.28;
       background-image:
         linear-gradient(rgba(21, 32, 43, 0.035) 1px, transparent 1px),
         linear-gradient(90deg, rgba(21, 32, 43, 0.035) 1px, transparent 1px);
       background-size: 28px 28px;
       mask-image: linear-gradient(180deg, #000 0%, transparent 85%);
     }
+
 
     button, input { font: inherit; }
     a { color: var(--accent-deep); }
@@ -64,7 +66,7 @@
       place-items: center;
       padding: 24px;
       position: relative;
-      z-index: 1;
+      z-index: 2;
     }
 
     .login-panel {
@@ -145,7 +147,7 @@
     /* App shell */
     #app {
       position: relative;
-      z-index: 1;
+      z-index: 2;
       animation: fadeIn 0.45s ease both;
     }
 
@@ -153,13 +155,25 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      backdrop-filter: blur(14px);
-      background: rgba(243, 246, 248, 0.86);
-      border-bottom: 1px solid rgba(215, 224, 231, 0.85);
+      background: #070b10;
+      border-bottom: 1px solid #1c2630;
+      color: #fff;
+      overflow: hidden;
+    }
+
+    #starfield {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
     }
 
     .topbar-inner {
-      max-width: 1120px;
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
       margin: 0 auto;
       padding: 14px 20px;
       display: flex;
@@ -173,6 +187,7 @@
       font-size: 1.15rem;
       font-weight: 700;
       letter-spacing: 0.03em;
+      color: #fff;
     }
 
     .top-brand span {
@@ -180,55 +195,56 @@
       font-family: var(--font-sans);
       font-size: 0.72rem;
       font-weight: 500;
-      color: var(--muted);
+      color: rgba(255, 255, 255, 0.62);
       letter-spacing: 0.08em;
       margin-top: 2px;
     }
 
     .logout-btn {
-      border: 1px solid var(--line);
-      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: transparent;
       border-radius: 999px;
       padding: 8px 14px;
       font-size: 0.85rem;
-      color: var(--ink-soft);
+      color: #fff;
       cursor: pointer;
     }
 
-    .logout-btn:hover { border-color: var(--muted); }
+    .logout-btn:hover {
+      border-color: rgba(255, 255, 255, 0.55);
+      background: rgba(255, 255, 255, 0.08);
+    }
 
     .wrap {
-      max-width: 1120px;
+      max-width: 1280px;
       margin: 0 auto;
-      padding: 28px 20px 64px;
+      padding: 22px 20px 56px;
     }
 
     .hero {
-      margin-bottom: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px 20px;
+      margin-bottom: 18px;
       animation: rise 0.55s ease both;
     }
 
     .hero h1 {
       font-family: var(--font-display);
-      font-size: clamp(1.85rem, 4.5vw, 2.55rem);
-      margin: 0 0 10px;
+      font-size: clamp(1.55rem, 3.2vw, 2rem);
+      margin: 0;
       letter-spacing: 0.02em;
       line-height: 1.25;
-    }
-
-    .hero p {
-      margin: 0;
-      max-width: 42rem;
-      color: var(--ink-soft);
-      line-height: 1.7;
-      font-size: 0.98rem;
     }
 
     .chip-row {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 18px;
+      margin: 0;
+      justify-content: flex-end;
     }
 
     .chip {
@@ -237,7 +253,7 @@
       gap: 6px;
       padding: 7px 12px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.75);
+      background: rgba(255, 255, 255, 0.82);
       border: 1px solid var(--line);
       color: var(--ink-soft);
       font-size: 0.82rem;
@@ -257,37 +273,71 @@
       align-items: baseline;
       justify-content: space-between;
       gap: 12px;
-      margin: 36px 0 14px;
+      min-height: 1.6em;
+      margin: 0 0 10px;
     }
 
     .section-title h2 {
       margin: 0;
       font-family: var(--font-display);
-      font-size: 1.35rem;
+      font-size: 1.12rem;
       letter-spacing: 0.02em;
+      font-weight: 700;
     }
 
     .section-title p {
       margin: 0;
       color: var(--muted);
-      font-size: 0.85rem;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    /* Two-column board */
+    .board {
+      display: grid;
+      grid-template-columns: minmax(300px, 34%) minmax(0, 1fr);
+      gap: 18px 20px;
+      align-items: start;
+    }
+
+    .board-side,
+    .board-main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .board-side {
+      position: sticky;
+      top: 76px;
+      gap: 0;
+      max-height: calc(100vh - 92px);
+    }
+
+    .board-main {
+      gap: 0;
     }
 
     /* Timeline */
     .timeline {
-      background: rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.92);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      overflow: hidden;
+      overflow: auto;
       box-shadow: var(--shadow);
       animation: rise 0.6s ease 0.05s both;
+      flex: 1;
+      min-height: 0;
+      max-height: calc(100vh - 132px);
+      overscroll-behavior: contain;
     }
 
     .timeline-item {
       display: grid;
-      grid-template-columns: 118px 1fr;
-      gap: 12px;
-      padding: 14px 18px;
+      grid-template-columns: 1fr;
+      gap: 3px;
+      padding: 11px 14px;
       border-bottom: 1px solid var(--line);
       align-items: start;
     }
@@ -296,21 +346,22 @@
 
     .timeline-date {
       font-weight: 700;
-      font-size: 0.88rem;
+      font-size: 0.82rem;
       color: var(--accent-deep);
       letter-spacing: 0.02em;
       white-space: nowrap;
     }
 
     .timeline-body {
-      font-size: 0.92rem;
-      line-height: 1.55;
+      font-size: 0.86rem;
+      line-height: 1.5;
       color: var(--ink-soft);
     }
 
     .timeline-body strong {
       color: var(--ink);
       font-weight: 600;
+      display: inline;
     }
 
     .tag {
@@ -329,7 +380,7 @@
     /* School blocks */
     .schools {
       display: grid;
-      gap: 18px;
+      gap: 14px;
       animation: rise 0.65s ease 0.1s both;
     }
 
@@ -532,13 +583,13 @@
     }
 
     .footer-note {
-      margin-top: 28px;
-      padding: 14px 16px;
+      margin-top: 22px;
+      padding: 12px 14px;
       border-radius: 12px;
       background: rgba(255, 255, 255, 0.65);
       border: 1px dashed var(--line);
       color: var(--muted);
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       line-height: 1.6;
     }
 
@@ -552,9 +603,28 @@
       to { opacity: 1; }
     }
 
+    @media (max-width: 980px) {
+      .hero {
+        align-items: flex-start;
+      }
+      .chip-row {
+        justify-content: flex-start;
+      }
+      .board {
+        grid-template-columns: 1fr;
+        gap: 22px;
+      }
+      .board-side {
+        position: static;
+        max-height: none;
+      }
+      .timeline {
+        max-height: min(46vh, 380px);
+      }
+    }
+
     @media (max-width: 760px) {
       .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .timeline-item,
       .schedule li {
         grid-template-columns: 1fr;
         gap: 4px;
@@ -585,6 +655,7 @@
 
   <div id="app" class="hidden">
     <header class="topbar">
+      <canvas id="starfield" aria-hidden="true"></canvas>
       <div class="topbar-inner">
         <div class="top-brand">
           工工追蹤
@@ -597,29 +668,34 @@
     <main class="wrap">
       <section class="hero">
         <h1>工工考試入學追蹤</h1>
-        <p>彙整北科、台科、中央、清大、陽明交大、臺大工工相關系所的 116 學年度考試入學資料。系所／組別名稱皆依各校招生簡章原文；有分組者追蹤甲組（或簡章對應組）。下方總表依時間排序，系所區塊依筆試日期排列。</p>
-        <div class="chip-row">
+        <nav class="chip-row" aria-label="快速導覽">
+          <a class="chip" href="#timeline">總時程</a>
           <a class="chip" href="#ntust">台科</a>
           <a class="chip" href="#nthu">清大</a>
           <a class="chip" href="#nycu">交大</a>
           <a class="chip" href="#ncu">中央</a>
           <a class="chip" href="#ntu">臺大</a>
           <a class="chip" href="#ntut">北科</a>
-          <a class="chip" href="#timeline">總時程</a>
-        </div>
+        </nav>
       </section>
 
-      <div class="section-title" id="timeline">
-        <h2>全校系所總時程</h2>
-        <p>依日期先後排序</p>
-      </div>
-      <div class="timeline" id="master-timeline"></div>
+      <div class="board">
+        <aside class="board-side" id="timeline">
+          <div class="section-title">
+            <h2>全校總時程</h2>
+            <p>依日期</p>
+          </div>
+          <div class="timeline" id="master-timeline"></div>
+        </aside>
 
-      <div class="section-title">
-        <h2>系所區塊</h2>
-        <p>一校一區 · 筆試日由早到晚</p>
+        <section class="board-main">
+          <div class="section-title">
+            <h2>系所區塊</h2>
+            <p>筆試日由早到晚</p>
+          </div>
+          <div class="schools" id="schools"></div>
+        </section>
       </div>
-      <div class="schools" id="schools"></div>
 
       <p class="footer-note">
         資料來源為各校 116 學年度碩士班考試入學官方簡章與招生公告；名額可能因甄試回流調整。尚未公布報名人數者標示為「—」；台科人數為報名系統即時統計（待繳費核對）。請以各校最新公告為準。
@@ -683,8 +759,8 @@
         examDate: '116/01/27',
         examSort: '2027-01-27',
         quota: '17 名',
-        applicants: '—',
-        admitNote: '一般研究生；報名人數待公布',
+        applicants: '354',
+        admitNote: '一般研究生；官方核定報名人數',
         brochure: 'https://adms.site.nthu.edu.tw/var/file/207/1207/img/813069005.pdf',
         brochureLabel: '招生簡章 PDF',
         system: 'https://adms.site.nthu.edu.tw/',
@@ -726,8 +802,8 @@
         quota: '15 名',
         applicants: '—',
         admitNote: '一般生；報名人數待公布',
-        brochure: 'https://exam.nycu.edu.tw/ma-me.html',
-        brochureLabel: '招生簡章／日程',
+        brochure: 'https://exam.nycu.edu.tw/apfiles/getFile.aspx?id=1f82a6dd-19b2-4982-bb0c-427f8908bd3a&type=1',
+        brochureLabel: '招生簡章 PDF',
         system: 'https://apply.nycu.edu.tw',
         systemLabel: '報名／報到系統',
         deptSite: 'https://iem.nycu.edu.tw/',
@@ -978,6 +1054,7 @@
       document.getElementById("app").classList.remove("hidden");
       renderTimeline();
       renderSchools();
+      window.dispatchEvent(new Event("resize"));
     }
 
     function showLogin() {
@@ -1006,6 +1083,92 @@
     if (sessionStorage.getItem(AUTH_KEY) === "1") {
       showApp();
     }
+
+    (function initStarfield() {
+      const canvas = document.getElementById("starfield");
+      const bar = document.querySelector(".topbar");
+      if (!canvas || !bar) return;
+
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const ctx = canvas.getContext("2d");
+      let stars = [];
+      let raf = 0;
+      let w = 0;
+      let h = 0;
+      let dpr = 1;
+
+      function countForArea() {
+        return Math.max(28, Math.min(70, Math.floor((w * h) / 900)));
+      }
+
+      function spawn(anywhere) {
+        const bright = Math.random() > 0.65;
+        return {
+          x: Math.random() * w,
+          y: anywhere ? Math.random() * h : h + 2,
+          r: bright ? Math.random() * 1.6 + 1.1 : Math.random() * 1.1 + 0.5,
+          vx: (Math.random() - 0.5) * (reduceMotion ? 0 : 0.22),
+          vy: reduceMotion ? 0 : -(Math.random() * 0.28 + 0.08),
+          a: bright ? Math.random() * 0.25 + 0.7 : Math.random() * 0.35 + 0.35,
+          tw: Math.random() * Math.PI * 2,
+          ts: reduceMotion ? 0 : Math.random() * 0.04 + 0.015,
+        };
+      }
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = bar.getBoundingClientRect();
+        w = Math.max(1, Math.floor(rect.width));
+        h = Math.max(1, Math.floor(rect.height));
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        canvas.style.width = w + "px";
+        canvas.style.height = h + "px";
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        stars = Array.from({ length: countForArea() }, () => spawn(true));
+      }
+
+      function frame() {
+        ctx.clearRect(0, 0, w, h);
+        for (const s of stars) {
+          if (!reduceMotion) {
+            s.x += s.vx;
+            s.y += s.vy;
+            s.tw += s.ts;
+            if (s.y < -6 || s.x < -6 || s.x > w + 6) {
+              Object.assign(s, spawn(false));
+              s.x = Math.random() * w;
+              s.y = h + 3;
+            }
+          }
+          const alpha = reduceMotion
+            ? s.a
+            : s.a * (0.55 + 0.45 * Math.sin(s.tw));
+          ctx.beginPath();
+          ctx.fillStyle = `rgba(220, 245, 255, ${alpha})`;
+          ctx.shadowColor = `rgba(120, 220, 255, ${alpha * 0.8})`;
+          ctx.shadowBlur = s.r * 4;
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.shadowBlur = 0;
+        if (!reduceMotion) raf = requestAnimationFrame(frame);
+      }
+
+      resize();
+      frame();
+      window.addEventListener("resize", () => {
+        resize();
+        if (reduceMotion) frame();
+      });
+
+      if (!reduceMotion) {
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) cancelAnimationFrame(raf);
+          else raf = requestAnimationFrame(frame);
+        });
+      }
+    })();
   </script>
 </body>
 </html>
